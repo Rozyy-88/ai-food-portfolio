@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AI 饮食决策助手 · 体验版</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --warm:#C4872A;--warm-h:#BA7517;--warm-l:#FAEEDA;
+  --cream:#F5F0E8;--cream-d:#EDE7DA;--cream-b:#E0D8CC;
+  --white:#fff;--ink:#3D3020;--ink-m:#5C4A30;--ink-s:#8B7355;--ink-f:#B8A080;
+  --green:#3B6D11;--green-bg:#EAF3DE;
+  --blue:#185FA5;--blue-bg:#E6F1FB;
+}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;background:var(--cream);color:var(--ink);line-height:1.6}
+
+/* ── NAV ── */
+.nav{background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--cream-b);padding:0 40px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.nav-brand{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;color:var(--ink)}
+.nav-icon{width:30px;height:30px;background:var(--warm-l);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-tag{font-size:11px;font-weight:700;letter-spacing:.5px;padding:4px 11px;border-radius:12px;background:var(--warm-l);color:var(--warm);border:1px solid #E8D0A0}
+.nav-links{display:flex;gap:4px}
+.nav-link{padding:5px 12px;border-radius:16px;font-size:13px;color:var(--ink-s);transition:all .15s;text-decoration:none}
+.nav-link:hover{background:var(--cream);color:var(--ink)}
+
+/* ── HERO ── */
+.hero{background:var(--white);border-bottom:1px solid var(--cream-b);padding:72px 40px 56px;text-align:center}
+.badge{display:inline-flex;align-items:center;gap:7px;background:var(--warm-l);color:var(--warm);font-size:12px;font-weight:700;padding:5px 14px;border-radius:20px;margin-bottom:20px;border:1px solid #E8D0A0}
+.bdot{width:6px;height:6px;border-radius:50%;background:var(--warm);animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hero h1{font-size:40px;font-weight:700;color:var(--ink);line-height:1.2;margin-bottom:12px;letter-spacing:-.5px}
+.hero h1 em{font-style:normal;color:var(--warm)}
+.hero-sub{font-size:15px;color:var(--ink-s);max-width:560px;margin:0 auto 8px;line-height:1.75}
+.hero-cap{font-size:12px;color:var(--ink-f);margin-bottom:28px;font-style:italic}
+.tag-row{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:30px}
+.htag{padding:4px 12px;border-radius:16px;font-size:12px;border:1px solid var(--cream-b);color:var(--ink-m);background:var(--cream)}
+.htag.a{background:var(--warm-l);border-color:#E8D0A0;color:#854F0B}
+.hero-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn-p{padding:11px 24px;background:var(--warm);color:#fff;border-radius:11px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:7px;transition:background .15s;text-decoration:none;cursor:pointer;border:none}
+.btn-p:hover{background:var(--warm-h)}
+.btn-o{padding:11px 24px;background:transparent;color:var(--warm);border-radius:11px;font-size:14px;font-weight:600;border:2px solid var(--warm);display:inline-flex;align-items:center;gap:7px;transition:all .15s;text-decoration:none}
+.btn-o:hover{background:var(--warm-l)}
+
+/* ── DEMO STRIP ── */
+.demo-strip{background:linear-gradient(135deg,#2A2018 0%,#3D3020 100%);padding:20px 40px;text-align:center}
+.ds-text{color:#C4A870;font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px}
+.ds-arrow{font-size:18px;color:var(--warm);animation:bounce 1.5s ease infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+
+/* ── PHONE DEMO ── */
+.demo-section{background:var(--cream-d);padding:56px 40px;border-bottom:1px solid var(--cream-b)}
+.demo-inner{max-width:900px;margin:0 auto;display:grid;grid-template-columns:1fr 400px;gap:48px;align-items:start}
+.demo-copy .sec-label{font-size:11px;font-weight:700;letter-spacing:1.8px;color:var(--warm);text-transform:uppercase;margin-bottom:8px}
+.demo-copy h2{font-size:28px;font-weight:700;color:var(--ink);margin-bottom:10px;letter-spacing:-.3px}
+.demo-copy p{font-size:14px;color:var(--ink-s);line-height:1.75;margin-bottom:20px}
+.step-list{display:flex;flex-direction:column;gap:10px}
+.step-item{display:flex;align-items:flex-start;gap:12px;background:var(--white);border:1px solid var(--cream-b);border-radius:12px;padding:14px 16px}
+.step-num{width:28px;height:28px;border-radius:8px;background:var(--warm);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-num.outline{background:var(--warm-l);color:var(--warm);border:1.5px solid var(--warm)}
+.step-text{font-size:13px;color:var(--ink-m);line-height:1.5}
+.step-text strong{color:var(--ink);display:block;margin-bottom:1px}
+
+/* ── PHONE FRAME ── */
+.phone-wrap{display:flex;justify-content:center}
+.phone{width:340px;background:var(--cream);border-radius:36px;border:1.5px solid var(--cream-b);overflow:hidden;box-shadow:0 12px 48px rgba(61,48,32,.15);position:relative}
+.phone-status{height:40px;background:var(--cream);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.ps-time{font-size:14px;font-weight:600;color:var(--ink)}
+.ps-icons{font-size:12px;color:var(--ink-s)}
+.prog-wrap{padding:0 20px 4px}
+.prog-bg{height:3px;background:var(--cream-b);border-radius:2px}
+.prog-fg{height:100%;background:var(--warm);border-radius:2px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.screen{position:relative;overflow:hidden;height:580px}
+
+/* slides */
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;transition:transform .38s cubic-bezier(.4,0,.2,1),opacity .38s;will-change:transform;overflow-y:auto}
+.slide.active{transform:translateX(0);opacity:1;z-index:2}
+.slide.prev{transform:translateX(-100%);opacity:0;z-index:1}
+.slide.next{transform:translateX(100%);opacity:0;z-index:1}
+
+/* slide 0 – hero */
+.s0{background:var(--cream);justify-content:center;align-items:center;padding:28px 24px;gap:0;text-align:center}
+.s0-icon{width:64px;height:64px;background:var(--warm-l);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:20px}
+.s0-dots{display:flex;gap:5px;justify-content:center;margin-bottom:18px}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--cream-b)}
+.sdot.on{width:20px;border-radius:4px;background:var(--warm)}
+.s0 h2{font-size:26px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.s0 p{font-size:13px;color:var(--ink-s);line-height:1.65;margin-bottom:28px;max-width:220px}
+.swipe-hint-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-f);background:var(--white);border:1px solid var(--cream-b);padding:6px 14px;border-radius:20px;margin-bottom:20px}
+.hist-btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-s);background:var(--white);border:1px solid var(--cream-b);padding:7px 16px;border-radius:20px;cursor:pointer;border-style:dashed}
+.hist-btn:hover{border-color:var(--warm);color:var(--warm)}
+
+/* slide field – white bg */
+.sf{background:var(--white);padding:24px 20px 20px;justify-content:flex-start}
+/* slide goal – warm bg */
+.sg{background:var(--warm-l);padding:24px 20px 20px;justify-content:flex-start}
+
+.f-step{font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--warm);text-transform:uppercase;margin-bottom:7px}
+.f-q{font-size:20px;font-weight:700;color:var(--ink);line-height:1.3;margin-bottom:5px}
+.f-hint{font-size:12px;color:var(--ink-s);margin-bottom:20px}
+.f-area{flex:1;display:flex;flex-direction:column;gap:11px}
+
+.fi{width:100%;font-size:15px;padding:13px 14px;border-radius:13px;border:1.5px solid var(--cream-b);background:var(--cream);color:var(--ink);outline:none}
+.fi:focus{border-color:var(--warm);background:var(--white)}
+.fi::placeholder{color:var(--ink-f)}
+.bwrap{position:relative}
+.bwrap .fi{padding-right:30px}
+.yuan{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--warm);font-weight:600}
+.qchips{display:flex;gap:7px;flex-wrap:wrap}
+.qchip{padding:6px 13px;border-radius:18px;font-size:12px;border:1px solid var(--cream-b);background:var(--cream);color:var(--ink-s);cursor:pointer;transition:all .15s}
+.qchip.on{background:var(--warm-l);border-color:var(--warm);color:#854F0B}
+
+/* taste */
+.taste-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tbtn{padding:11px 6px;border-radius:13px;border:1.5px solid #E8D0A0;background:var(--white);font-size:12px;color:#854F0B;text-align:center;cursor:pointer;transition:all .15s}
+.tbtn.on{background:var(--warm);border-color:var(--warm);color:#fff}
+
+/* goal */
+.goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.gcrd{background:var(--white);border:1.5px solid #E8D0A0;border-radius:15px;padding:15px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:all .15s}
+.gcrd.on{background:var(--warm);border-color:var(--warm)}
+.gcrd.on .gc-l{color:#FFF8EE}
+.gcrd.on .gc-s{color:#FAEEDA}
+.gc-i{font-size:24px}
+.gc-l{font-size:13px;font-weight:600;color:#854F0B}
+.gc-s{font-size:10px;color:#C4A870;text-align:center}
+
+/* avoid */
+.av-pills{display:flex;flex-wrap:wrap;gap:7px}
+.ap{padding:7px 12px;border-radius:18px;font-size:12px;border:1px solid var(--cream-b);background:var(--cream);color:var(--ink-s);cursor:pointer;transition:all .15s}
+.ap.on{background:#FFECEC;border-color:#F09595;color:#A32D2D}
+.av-row{display:flex;gap:7px;margin-bottom:10px}
+.av-add{padding:8px 12px;border-radius:10px;border:1px solid var(--cream-b);background:var(--warm-l);color:#854F0B;font-size:12px;white-space:nowrap;cursor:pointer}
+
+/* nav row */
+.nav-row{display:flex;gap:9px;margin-top:auto;padding-top:18px}
+.btn-back{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--cream-b);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-s);font-size:17px;flex-shrink:0}
+.btn-next{flex:1;height:44px;border-radius:12px;background:var(--warm);border:none;color:#FFF8EE;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:background .15s}
+.btn-next:hover{background:var(--warm-h)}
+.skip-link{font-size:11px;color:var(--ink-f);text-align:center;cursor:pointer;margin-top:8px}
+
+/* loading */
+.sload{background:var(--cream);justify-content:center;align-items:center;gap:18px}
+.ldots{display:flex;gap:8px}
+.ld{width:10px;height:10px;border-radius:50%;background:var(--warm);animation:ld 1s ease-in-out infinite}
+.ld:nth-child(2){animation-delay:.15s}
+.ld:nth-child(3){animation-delay:.3s}
+@keyframes ld{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+.load-txt{font-size:13px;color:var(--ink-s)}
+
+/* result */
+.sres{background:var(--cream);padding:18px 16px;justify-content:flex-start}
+.res-hd{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+.back-c{width:32px;height:32px;border-radius:50%;background:var(--white);border:1px solid var(--cream-b);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--ink-s);flex-shrink:0}
+.res-hd h3{font-size:16px;font-weight:700;color:var(--ink)}
+.rcrd{background:var(--white);border-radius:16px;border:1px solid var(--cream-b);padding:13px;margin-bottom:9px}
+.rc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px}
+.rc-rest{font-size:10px;color:var(--ink-f);margin-bottom:2px}
+.rc-name{font-size:13px;font-weight:700;color:var(--ink)}
+.fav-c{width:30px;height:30px;border-radius:50%;background:var(--cream);border:1px solid var(--cream-b);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;flex-shrink:0;transition:all .15s}
+.fav-c.on{background:#FFECEC;border-color:#F09595}
+.rtags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:9px}
+.rt{font-size:10px;padding:2px 7px;border-radius:5px;font-weight:600}
+.rt1{background:var(--warm-l);color:#854F0B}
+.rt2{background:#FFF3CD;color:#856404}
+.rt3{background:var(--green-bg);color:var(--green)}
+.rt4{background:var(--cream);color:var(--ink-s)}
+.ai-box{background:var(--cream);border-radius:9px;padding:9px 11px}
+.ai-lbl{font-size:10px;color:var(--ink-f);margin-bottom:3px}
+.ai-txt{font-size:11px;color:var(--ink-m);line-height:1.6}
+
+/* history */
+.shist{background:var(--cream);padding:18px 16px;justify-content:flex-start}
+.hcard{background:var(--white);border-radius:14px;border:1px solid var(--cream-b);padding:13px;margin-bottom:9px;cursor:pointer;transition:all .15s}
+.hcard:hover{border-color:var(--warm);background:var(--warm-l)}
+.hc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.hc-tag{font-size:11px;background:var(--cream);color:var(--ink-m);padding:3px 8px;border-radius:6px}
+.hc-date{font-size:10px;color:var(--ink-f)}
+.hc-meals{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+.hc-chip{font-size:11px;background:var(--warm-l);color:#854F0B;padding:3px 8px;border-radius:6px}
+.hc-arrow{font-size:11px;color:var(--warm);margin-top:2px}
+.empty-state{text-align:center;padding:40px 20px}
+.empty-state .ei{font-size:32px;margin-bottom:10px}
+.empty-state p{font-size:13px;color:var(--ink-s)}
+
+/* swipe overlay */
+.swipe-ov{position:absolute;inset:0;pointer-events:none;z-index:10;opacity:0;transition:opacity .15s;display:flex;align-items:flex-start;padding:32px 18px}
+.swipe-ov.show{opacity:1}
+.sw-badge{padding:5px 13px;border-radius:18px;font-size:12px;font-weight:700}
+.sw-r{background:var(--warm);color:#fff}
+.sw-l{background:#E24B4A;color:#fff}
+
+/* ── INFO SECTIONS ── */
+.info-bg{background:var(--white);padding:60px 40px;border-top:1px solid var(--cream-b);border-bottom:1px solid var(--cream-b)}
+.info-inner{max-width:900px;margin:0 auto}
+.sec-label{font-size:11px;font-weight:700;letter-spacing:1.8px;color:var(--warm);text-transform:uppercase;margin-bottom:8px}
+.sec-title{font-size:28px;font-weight:700;color:var(--ink);margin-bottom:10px;letter-spacing:-.3px}
+.sec-sub{font-size:14px;color:var(--ink-s);max-width:560px;line-height:1.75;margin-bottom:36px}
+
+/* cap grid */
+.cap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:36px}
+.cap-card{background:var(--cream);border:1px solid var(--cream-b);border-radius:16px;padding:20px;position:relative;overflow:hidden}
+.cap-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--warm)}
+.cap-num{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--warm);text-transform:uppercase;margin-bottom:10px}
+.cap-icon{font-size:24px;margin-bottom:8px}
+.cap-title{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.cap-desc{font-size:12px;color:var(--ink-s);line-height:1.65;margin-bottom:12px}
+.cap-eg{background:var(--white);border-radius:9px;padding:10px 12px}
+.cap-eg-lbl{font-size:9px;font-weight:700;letter-spacing:.8px;color:var(--ink-f);text-transform:uppercase;margin-bottom:6px}
+.cap-eg-in{font-size:11px;color:var(--ink-s);background:var(--cream);border-radius:6px;padding:7px 9px;margin-bottom:7px;line-height:1.5;font-style:italic;border:1px solid var(--cream-b)}
+.cap-tags{display:flex;flex-wrap:wrap;gap:4px}
+.cap-tag{font-size:10px;padding:2px 8px;border-radius:5px;background:var(--warm-l);color:#854F0B;font-weight:500}
+
+/* flow */
+.flow-row{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding-bottom:8px;margin-bottom:36px}
+.fn{flex:1;min-width:100px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+.fn:not(:last-child)::after{content:'→';position:absolute;right:-14px;top:22px;font-size:16px;color:var(--warm);font-weight:700;z-index:1}
+.fn-box{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:8px;border:2px solid}
+.fn-box.u{background:var(--blue-bg);border-color:#90BAE8}
+.fn-box.ai{background:var(--warm-l);border-color:#E8C890}
+.fn-box.r{background:var(--green-bg);border-color:#A0CC80}
+.fn-box.o{background:var(--cream);border-color:var(--cream-b)}
+.fn-lbl{font-size:11px;font-weight:700;color:var(--ink);margin-bottom:2px;line-height:1.3}
+.fn-sub{font-size:10px;color:var(--ink-s);line-height:1.4}
+.fn-tag{font-size:9px;font-weight:700;padding:2px 6px;border-radius:8px;margin-top:4px;display:inline-block}
+.fnt-ai{background:var(--warm-l);color:#854F0B}
+.fnt-r{background:var(--green-bg);color:var(--green)}
+.fnt-u{background:var(--blue-bg);color:var(--blue)}
+
+/* eval */
+.eval-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:36px}
+.eval-card{background:var(--cream);border:1px solid var(--cream-b);border-radius:16px;padding:20px}
+.eval-type{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--warm);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:5px}
+.eval-type::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--warm);flex-shrink:0}
+.m-item{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.m-label{font-size:12px;color:var(--ink-s);flex:1}
+.m-bar{width:72px;height:5px;background:var(--cream-b);border-radius:3px;flex-shrink:0}
+.m-fill{height:100%;border-radius:3px;background:var(--warm)}
+.m-fill.blue{background:var(--blue)}
+.m-val{font-size:12px;font-weight:700;color:var(--warm);min-width:50px;text-align:right}
+.m-val.blue{color:var(--blue)}
+
+/* roadmap */
+.rm-list{display:flex;flex-direction:column;gap:10px;margin-bottom:36px}
+.rm-item{display:flex;gap:16px;align-items:flex-start}
+.rm-circle{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.rm-circle.done{background:var(--warm);color:#fff}
+.rm-circle.next{background:var(--warm-l);border:2px solid var(--warm);color:var(--warm)}
+.rm-circle.fut{background:var(--cream);border:2px solid var(--cream-b);color:var(--ink-f)}
+.rm-body{background:var(--cream);border:1px solid var(--cream-b);border-radius:13px;padding:16px 18px;flex:1}
+.rm-phase{font-size:10px;font-weight:700;letter-spacing:.5px;padding:2px 9px;border-radius:9px;display:inline-block;margin-bottom:7px}
+.rmp-d{background:var(--green-bg);color:var(--green)}
+.rmp-n{background:var(--warm-l);color:#854F0B}
+.rmp-f{background:var(--cream-b);color:var(--ink-s)}
+.rm-title{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:5px}
+.rm-tags{display:flex;flex-wrap:wrap;gap:5px}
+.rm-tag{font-size:11px;background:var(--white);border-radius:6px;padding:2px 8px;color:var(--ink-m);border:1px solid var(--cream-b)}
+
+/* position box */
+.pos-box{background:var(--ink);border-radius:16px;padding:28px 32px;margin-bottom:40px}
+.pos-lbl{font-size:10px;font-weight:700;letter-spacing:1.5px;color:#C4A870;text-transform:uppercase;margin-bottom:12px}
+.pos-before{font-size:13px;color:#6B5540;margin-bottom:6px;text-decoration:line-through}
+.pos-after{font-size:16px;font-weight:600;color:#FFF8EE;line-height:1.7;border-left:3px solid var(--warm);padding-left:16px}
+
+/* author */
+.author{background:var(--cream-d);border-top:1px solid var(--cream-b);padding:56px 40px;text-align:center}
+.av{width:60px;height:60px;background:var(--warm-l);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 12px;border:3px solid var(--cream-b)}
+.an{font-size:18px;font-weight:700;color:var(--ink);margin-bottom:2px}
+.ar{font-size:13px;color:var(--ink-s);margin-bottom:18px}
+.anote{font-size:13px;color:var(--ink-m);max-width:460px;margin:0 auto 24px;line-height:1.75;background:var(--white);border-radius:12px;padding:16px 20px;border:1px solid var(--cream-b)}
+.clinks{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.cl{padding:8px 18px;border-radius:10px;font-size:13px;font-weight:600;border:1.5px solid var(--cream-b);color:var(--ink-s);background:var(--white);text-decoration:none;transition:all .15s}
+.cl:hover{border-color:var(--warm);color:var(--warm)}
+
+/* footer */
+footer{background:var(--ink);padding:20px 40px;display:flex;align-items:center;justify-content:space-between}
+.fb{font-size:13px;font-weight:600;color:#E8D8B0}
+.fn2{font-size:11px;color:#6B5540}
+
+@media(max-width:768px){
+  .nav{padding:0 16px}.nav-links{display:none}
+  .hero{padding:48px 20px 40px}.hero h1{font-size:28px}
+  .demo-inner{grid-template-columns:1fr}.demo-strip,.demo-section,.info-bg,.author{padding:40px 20px}
+  .cap-grid,.eval-grid{grid-template-columns:1fr}
+  .flow-row{flex-direction:column;gap:14px}.fn::after{display:none}
+  footer{flex-direction:column;gap:6px;text-align:center;padding:16px 20px}
+  .phone{width:100%;max-width:340px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand"><div class="nav-icon">🍱</div>AI 饮食决策助手</div>
+  <div class="nav-right">
+    <span class="nav-tag">体验版</span>
+    <div class="nav-links">
+      <a class="nav-link" href="#demo">产品体验</a>
+      <a class="nav-link" href="#ai-design">AI 设计</a>
+      <a class="nav-link" href="#eval">评测</a>
+      <a class="nav-link" href="#roadmap">路线图</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge"><span class="bdot"></span>AI PM 作品集 · 可交互体验版</div>
+  <h1>AI 个性化<em>饮食决策</em>助手</h1>
+  <p class="hero-sub">基于大模型需求理解（Intent Understanding）与营养推荐引擎的 AI 饮食决策产品，帮助用户在 10 秒内完成符合预算、口味与健康目标的饮食选择</p>
+  <p class="hero-cap">↓ 滑动下方手机即可完整体验产品交互流程</p>
+  <div class="tag-row">
+    <span class="htag a">🧠 Intent Understanding</span>
+    <span class="htag a">⚙️ 推荐决策引擎</span>
+    <span class="htag a">🤖 Explain Agent</span>
+    <span class="htag">📊 数据闭环设计</span>
+    <span class="htag">🧪 AI 评测体系</span>
+  </div>
+  <div class="hero-cta">
+    <a class="btn-p" href="#demo">体验产品 ↓</a>
+    <a class="btn-o" href="https://github.com" target="_blank">🔗 GitHub 仓库</a>
+  </div>
+</section>
+
+<div class="demo-strip">
+  <div class="ds-text"><span>👇</span><span class="ds-arrow">↓</span> 下方即为可交互产品原型，请拖动手机屏幕左右滑动体验完整流程 <span class="ds-arrow">↓</span><span>👇</span></div>
+</div>
+
+<!-- DEMO -->
+<section class="demo-section" id="demo">
+  <div class="demo-inner">
+    <div class="demo-copy">
+      <div class="sec-label">Interactive Demo</div>
+      <h2>完整产品体验</h2>
+      <p>右侧为可交互的产品原型，支持鼠标拖拽和触屏滑动。完整还原了 4 步引导决策流程与 AI 推荐结果。</p>
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-text"><strong>首页 — 今天吃什么</strong>右滑开始，或点击「过往记录」查看历史方案</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num outline">2</div>
+          <div class="step-text"><strong>预算填写</strong>白色背景 · 数字输入 + 快捷选择</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num outline">3</div>
+          <div class="step-text"><strong>口味 & 饮食目标</strong>暖黄背景 · 多选标签 & 图标卡片</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-text"><strong>忌口 → AI 推荐结果</strong>Top 3 套餐 + 个性化推荐理由，支持一键收藏</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHONE -->
+    <div class="phone-wrap">
+      <div class="phone" id="phone">
+        <div class="phone-status">
+          <span class="ps-time" id="clock">9:41</span>
+          <span class="ps-icons">● ● ●</span>
+        </div>
+        <div class="prog-wrap"><div class="prog-bg"><div class="prog-fg" id="prog" style="width:0%"></div></div></div>
+
+        <div class="screen" id="screen">
+
+          <!-- SLIDE 0: Hero -->
+          <div class="slide active s0" id="sl-0">
+            <div class="s0-icon">🍱</div>
+            <div class="s0-dots">
+              <div class="sdot on"></div><div class="sdot"></div><div class="sdot"></div><div class="sdot"></div><div class="sdot"></div>
+            </div>
+            <h2>今天吃什么？</h2>
+            <p>AI 帮你做外卖决策，告别选择困难症</p>
+            <div class="swipe-hint-pill">→ 右滑开始填写</div>
+            <div class="hist-btn" onclick="gotoHist()">📋 过往记录</div>
+          </div>
+
+          <!-- SLIDE 1: Budget -->
+          <div class="slide next sf" id="sl-1">
+            <div class="f-step">第 1 步 / 4</div>
+            <div class="f-q">预算是多少？</div>
+            <div class="f-hint">输入你愿意花的金额</div>
+            <div class="f-area">
+              <div class="bwrap"><input class="fi" id="inp-budget" type="number" placeholder="30"/><span class="yuan">元</span></div>
+              <div class="qchips">
+                <div class="qchip" onclick="setBudget(20)">¥20</div>
+                <div class="qchip" onclick="setBudget(30)">¥30</div>
+                <div class="qchip" onclick="setBudget(40)">¥40</div>
+                <div class="qchip" onclick="setBudget(50)">¥50+</div>
+              </div>
+            </div>
+            <div class="nav-row">
+              <button class="btn-back" onclick="go(0)">←</button>
+              <button class="btn-next" onclick="go(2)">下一步 →</button>
+            </div>
+          </div>
+
+          <!-- SLIDE 2: Taste -->
+          <div class="slide next sg" id="sl-2">
+            <div class="f-step">第 2 步 / 4</div>
+            <div class="f-q">想吃什么口味？</div>
+            <div class="f-hint">可以多选</div>
+            <div class="f-area">
+              <div class="taste-grid" id="taste-grid">
+                <div class="tbtn" onclick="togTaste(this)" data-v="辣">🌶 辣</div>
+                <div class="tbtn" onclick="togTaste(this)" data-v="清淡">🥬 清淡</div>
+                <div class="tbtn" onclick="togTaste(this)" data-v="鲜香">🍋 鲜香</div>
+                <div class="tbtn" onclick="togTaste(this)" data-v="咸鲜">🧂 咸鲜</div>
+                <div class="tbtn" onclick="togTaste(this)" data-v="甜">🍯 甜</div>
+                <div class="tbtn" onclick="togTaste(this)" data-v="酸">🍊 酸</div>
+              </div>
+            </div>
+            <div class="nav-row">
+              <button class="btn-back" onclick="go(1)">←</button>
+              <button class="btn-next" onclick="go(3)">下一步 →</button>
+            </div>
+            <div class="skip-link" onclick="go(3)">跳过</div>
+          </div>
+
+          <!-- SLIDE 3: Goal -->
+          <div class="slide next sg" id="sl-3">
+            <div class="f-step">第 3 步 / 4</div>
+            <div class="f-q">饮食目标？</div>
+            <div class="f-hint">选择最符合你的状态</div>
+            <div class="f-area">
+              <div class="goal-grid" id="goal-grid">
+                <div class="gcrd on" data-g="减脂" onclick="selGoal(this)"><span class="gc-i">🥗</span><span class="gc-l">减脂</span><span class="gc-s">低卡高纤</span></div>
+                <div class="gcrd" data-g="增肌" onclick="selGoal(this)"><span class="gc-i">💪</span><span class="gc-l">增肌</span><span class="gc-s">高蛋白</span></div>
+                <div class="gcrd" data-g="控糖" onclick="selGoal(this)"><span class="gc-i">🩺</span><span class="gc-l">控糖</span><span class="gc-s">低GI饮食</span></div>
+                <div class="gcrd" data-g="无特殊" onclick="selGoal(this)"><span class="gc-i">😋</span><span class="gc-l">随便</span><span class="gc-s">看心情</span></div>
+              </div>
+            </div>
+            <div class="nav-row">
+              <button class="btn-back" onclick="go(2)">←</button>
+              <button class="btn-next" onclick="go(4)">下一步 →</button>
+            </div>
+          </div>
+
+          <!-- SLIDE 4: Avoid -->
+          <div class="slide next sf" id="sl-4">
+            <div class="f-step">第 4 步 / 4</div>
+            <div class="f-q">有什么忌口？</div>
+            <div class="f-hint">点选或输入，没有可跳过</div>
+            <div class="f-area">
+              <div class="av-row">
+                <input class="fi" id="inp-av" placeholder="输入其他食材…" style="flex:1;font-size:13px;padding:9px 11px"/>
+                <div class="av-add" onclick="addAv()">+ 添加</div>
+              </div>
+              <div class="av-pills" id="av-pills">
+                <div class="ap" onclick="togAv(this)" data-v="香菜">香菜</div>
+                <div class="ap" onclick="togAv(this)" data-v="洋葱">洋葱</div>
+                <div class="ap" onclick="togAv(this)" data-v="米饭">米饭</div>
+                <div class="ap" onclick="togAv(this)" data-v="花生">花生</div>
+                <div class="ap" onclick="togAv(this)" data-v="海鲜">海鲜</div>
+                <div class="ap" onclick="togAv(this)" data-v="辣椒">辣椒</div>
+              </div>
+            </div>
+            <div class="nav-row">
+              <button class="btn-back" onclick="go(3)">←</button>
+              <button class="btn-next" onclick="startRec()">开始推荐 ✨</button>
+            </div>
+            <div class="skip-link" onclick="startRec()">没有忌口，直接推荐</div>
+          </div>
+
+          <!-- SLIDE 5: Loading -->
+          <div class="slide next sload" id="sl-load">
+            <div class="ldots"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>
+            <div class="load-txt" id="load-txt">AI 正在分析你的需求…</div>
+          </div>
+
+          <!-- SLIDE 6: Result -->
+          <div class="slide next sres" id="sl-res">
+            <div class="res-hd">
+              <div class="back-c" onclick="go(0)">←</div>
+              <h3>为你推荐 Top 3 🎯</h3>
+            </div>
+            <div id="res-list"></div>
+          </div>
+
+          <!-- SLIDE 7: History -->
+          <div class="slide next shist" id="sl-hist">
+            <div class="res-hd">
+              <div class="back-c" onclick="go(0)">←</div>
+              <h3>过往记录 📋</h3>
+            </div>
+            <div id="hist-list"></div>
+          </div>
+
+          <div class="swipe-ov" id="sw-ov">
+            <div class="sw-badge" id="sw-badge">继续 →</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI DESIGN -->
+<section class="info-bg" id="ai-design">
+  <div class="info-inner">
+    <div class="sec-label">AI Capability Design</div>
+    <h2 class="sec-title">AI 能力设计</h2>
+    <p class="sec-sub">三层 AI 能力有序协作：理解需求 → 决策推荐 → 解释生成，共同构成完整决策链路。</p>
+
+    <div class="cap-grid">
+      <div class="cap-card">
+        <div class="cap-num">AI Capability 01</div>
+        <div class="cap-icon">🧠</div>
+        <div class="cap-title">Intent Understanding</div>
+        <div class="cap-desc">允许用户自然语言表达需求，由 LLM 完成意图解析，提取结构化决策参数。用户无需学习产品逻辑。</div>
+        <div class="cap-eg">
+          <div class="cap-eg-lbl">示例</div>
+          <div class="cap-eg-in">"最近减脂有点累，预算30元，想吃得满足一点。"</div>
+          <div class="cap-tags">
+            <span class="cap-tag">💰 预算：30元</span>
+            <span class="cap-tag">🥗 目标：减脂</span>
+            <span class="cap-tag">😋 高饱腹感</span>
+            <span class="cap-tag">💪 高蛋白</span>
+          </div>
+        </div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-num">AI Capability 02</div>
+        <div class="cap-icon">⚙️</div>
+        <div class="cap-title">Recommendation Engine</div>
+        <div class="cap-desc">AI 负责理解需求，规则负责保证推荐结果的稳定性与可控性。混合架构兼顾智能性与稳定性。</div>
+        <div class="cap-eg">
+          <div class="cap-eg-lbl">评分维度</div>
+          <div class="cap-tags">
+            <span class="cap-tag" style="background:#FFECEC;color:#A32D2D">预算超出 → 硬排除</span>
+            <span class="cap-tag" style="background:#FFECEC;color:#A32D2D">命中忌口 → 硬排除</span>
+            <span class="cap-tag">目标匹配 +25</span>
+            <span class="cap-tag">口味匹配 +20</span>
+            <span class="cap-tag">营养指标 +10</span>
+          </div>
+        </div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-num">AI Capability 03</div>
+        <div class="cap-icon">💬</div>
+        <div class="cap-title">Explain Agent</div>
+        <div class="cap-desc">推荐结果由规则引擎产出，但"为什么推荐"由 GPT-4o 生成。个性化解释显著提升用户信任感与采纳率。</div>
+        <div class="cap-eg">
+          <div class="cap-eg-lbl">输出示例</div>
+          <div class="cap-eg-in" style="font-style:normal;color:var(--ink-m)">热量仅 420kcal，蛋白质 35g，符合减脂目标，¥28 在预算内，辣味满足感强！</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-label" style="margin-top:8px">Decision Chain</div>
+    <h2 class="sec-title">AI 决策链路</h2>
+    <p class="sec-sub" style="margin-bottom:24px">AI 贯穿核心决策链路，而不仅是生成文案。</p>
+    <div class="flow-row">
+      <div class="fn"><div class="fn-box u">👤</div><div class="fn-lbl">自然语言输入</div><div class="fn-sub">用户表达真实需求</div><div class="fn-tag fnt-u">User</div></div>
+      <div class="fn"><div class="fn-box ai">🧠</div><div class="fn-lbl">Intent Understanding</div><div class="fn-sub">LLM 意图解析</div><div class="fn-tag fnt-ai">LLM</div></div>
+      <div class="fn"><div class="fn-box r">📦</div><div class="fn-lbl">结构化需求</div><div class="fn-sub">预算/目标/口味</div><div class="fn-tag fnt-r">Output</div></div>
+      <div class="fn"><div class="fn-box r">⚙️</div><div class="fn-lbl">Recommendation Engine</div><div class="fn-sub">过滤+评分</div><div class="fn-tag fnt-r">Rules</div></div>
+      <div class="fn"><div class="fn-box ai">💬</div><div class="fn-lbl">Explain Agent</div><div class="fn-sub">LLM 生成解释</div><div class="fn-tag fnt-ai">LLM</div></div>
+      <div class="fn"><div class="fn-box u">🎯</div><div class="fn-lbl">Top 3 推荐</div><div class="fn-sub">结果+推荐理由</div><div class="fn-tag fnt-u">User</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- EVAL -->
+<section class="info-bg" style="background:var(--cream-d)" id="eval">
+  <div class="info-inner">
+    <div class="sec-label">AI Evaluation</div>
+    <h2 class="sec-title">AI 效果评测设计</h2>
+    <p class="sec-sub">离线 + 在线双层评测，覆盖推荐质量与用户体验两个维度。</p>
+    <div class="eval-grid">
+      <div class="eval-card">
+        <div class="eval-type">离线评测 · 100 个测试场景</div>
+        <div class="m-item"><span class="m-label">预算满足率</span><div class="m-bar"><div class="m-fill" style="width:97%"></div></div><span class="m-val">97%</span></div>
+        <div class="m-item"><span class="m-label">忌口满足率</span><div class="m-bar"><div class="m-fill" style="width:100%"></div></div><span class="m-val">100%</span></div>
+        <div class="m-item"><span class="m-label">Top1 命中率</span><div class="m-bar"><div class="m-fill" style="width:72%"></div></div><span class="m-val">72%</span></div>
+        <div class="m-item"><span class="m-label">Top3 覆盖率</span><div class="m-bar"><div class="m-fill" style="width:85%"></div></div><span class="m-val">85%</span></div>
+        <div style="margin-top:10px;font-size:10px;color:var(--ink-f);font-style:italic">※ 设计方案目标值</div>
+      </div>
+      <div class="eval-card">
+        <div class="eval-type">在线评测 · 用户行为数据</div>
+        <div class="m-item"><span class="m-label">推荐点击率</span><div class="m-bar"><div class="m-fill blue" style="width:60%"></div></div><span class="m-val blue">&gt;60%</span></div>
+        <div class="m-item"><span class="m-label">收藏率</span><div class="m-bar"><div class="m-fill blue" style="width:20%"></div></div><span class="m-val blue">&gt;20%</span></div>
+        <div class="m-item"><span class="m-label">用户满意率</span><div class="m-bar"><div class="m-fill blue" style="width:70%"></div></div><span class="m-val blue">&gt;70%</span></div>
+        <div class="m-item"><span class="m-label">次日留存率</span><div class="m-bar"><div class="m-fill blue" style="width:30%"></div></div><span class="m-val blue">&gt;30%</span></div>
+        <div style="margin-top:10px;font-size:10px;color:var(--blue);background:var(--blue-bg);padding:8px 10px;border-radius:7px;line-height:1.5">💡 在线指标下降时，通过离线测试集分层定位问题并优化。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="info-bg" id="roadmap">
+  <div class="info-inner">
+    <div class="sec-label">Product Roadmap</div>
+    <h2 class="sec-title">AI 产品演进路线</h2>
+    <p class="sec-sub">从 MVP 核心决策工具，逐步演进为具备长期记忆的个性化饮食 Agent。</p>
+    <div class="rm-list">
+      <div class="rm-item">
+        <div class="rm-circle done">V1</div>
+        <div class="rm-body">
+          <span class="rm-phase rmp-d">✓ 当前版本 · MVP 已完成</span>
+          <div class="rm-title">核心 AI 决策链路</div>
+          <div class="rm-tags"><span class="rm-tag">Intent Understanding</span><span class="rm-tag">推荐决策引擎</span><span class="rm-tag">Explain Agent</span><span class="rm-tag">Tinder 式交互</span><span class="rm-tag">收藏夹</span><span class="rm-tag">历史记录复用</span></div>
+        </div>
+      </div>
+      <div class="rm-item">
+        <div class="rm-circle next">V2</div>
+        <div class="rm-body">
+          <span class="rm-phase rmp-n">→ 数据闭环</span>
+          <div class="rm-title">用户反馈 × 个性化学习</div>
+          <div class="rm-tags"><span class="rm-tag">满意度反馈</span><span class="rm-tag">隐式行为采集</span><span class="rm-tag">偏好画像</span><span class="rm-tag">权重动态学习</span><span class="rm-tag">真实平台数据</span></div>
+        </div>
+      </div>
+      <div class="rm-item">
+        <div class="rm-circle fut">V3</div>
+        <div class="rm-body">
+          <span class="rm-phase rmp-f">◎ Agent 化升级</span>
+          <div class="rm-title">个性化饮食 Agent</div>
+          <div class="rm-tags"><span class="rm-tag">长期饮食规划</span><span class="rm-tag">多天营养目标</span><span class="rm-tag">主动推送</span><span class="rm-tag">饮食教练角色</span><span class="rm-tag">小程序/App</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="pos-box">
+      <div class="pos-lbl">Core Positioning</div>
+      <div class="pos-before">我做了一个外卖推荐工具</div>
+      <div class="pos-after">我设计了一套利用大模型理解用户需求、帮助用户完成饮食决策的 AI 产品方案，并思考了数据闭环设计、AI 评测体系与未来 Agent 化演进路径。</div>
+    </div>
+  </div>
+</section>
+
+<!-- AUTHOR -->
+<section class="author">
+  <div class="av">👤</div>
+  <div class="an">AI 产品经理</div>
+  <div class="ar">Product Manager · AI Applications</div>
+  <div class="anote">本项目展示了我在 AI 能力设计、用户需求理解、产品流程设计、数据闭环规划与 AI 评测体系设计方面的综合能力。欢迎交流与沟通。</div>
+  <div class="clinks">
+    <a class="cl" href="https://github.com" target="_blank">🔗 GitHub</a>
+    <a class="cl" href="mailto:hello@example.com">✉️ 邮件联系</a>
+    <a class="cl" href="https://linkedin.com" target="_blank">in LinkedIn</a>
+  </div>
+</section>
+
+<footer>
+  <div class="fb">🍱 AI 个性化饮食决策助手</div>
+  <div class="fn2">AI PM Portfolio · Intent Understanding · Explain Agent · 2024</div>
+</footer>
+
+<script>
+const MEALS=[
+  {restaurant:"轻食实验室",meal:"香辣鸡胸肉沙拉",price:28,calories:420,protein:35,tags:["辣","减脂","高蛋白"]},
+  {restaurant:"川味能量碗",meal:"麻辣牛肉蔬菜碗",price:32,calories:500,protein:40,tags:["辣","高蛋白","增肌"]},
+  {restaurant:"轻卡厨房",meal:"鸡腿排蔬菜盒",price:29,calories:450,protein:38,tags:["减脂","高蛋白"]},
+  {restaurant:"绿野鲜蔬",meal:"藜麦牛油果沙拉碗",price:35,calories:380,protein:15,tags:["减脂","控糖","素食"]},
+  {restaurant:"蛋白质工厂",meal:"三文鱼藜麦饭",price:42,calories:520,protein:45,tags:["高蛋白","增肌","控糖"]},
+  {restaurant:"老成都香辣坊",meal:"辣子鸡丁盖饭",price:22,calories:680,protein:30,tags:["辣","米饭"]},
+  {restaurant:"素食花园",meal:"豆腐蔬菜低卡盒",price:25,calories:320,protein:18,tags:["减脂","控糖","素食","低卡"]},
+  {restaurant:"肌肉厨房",meal:"高蛋白牛肉炒蛋",price:36,calories:480,protein:50,tags:["增肌","高蛋白"]},
+];
+const GMAP={"减脂":["减脂","低卡","素食"],"增肌":["增肌","高蛋白"],"控糖":["控糖","低卡","素食"],"无特殊":[]};
+const MEDALS=["🥇","🥈","🥉"];
+const PROG_VALS=[0,20,40,60,80,90,100,0];
+const LOAD_MSGS=["AI 正在分析你的需求…","匹配最佳套餐中…","计算营养指数…","即将出炉！"];
+let cur=0,goal="减脂",tastes=[],avoids=[];
+let favs=JSON.parse(localStorage.getItem("demo_favs")||"[]");
+let hist=JSON.parse(localStorage.getItem("demo_hist")||"[]");
+
+// clock
+function tick(){const n=new Date();document.getElementById("clock").textContent=n.getHours().toString().padStart(2,"0")+":"+n.getMinutes().toString().padStart(2,"0")}
+tick();setInterval(tick,10000);
+
+// navigation
+function go(idx){
+  ["sl-0","sl-1","sl-2","sl-3","sl-4","sl-load","sl-res","sl-hist"].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    el.className=el.className.replace(/\bactive\b|\bprev\b|\bnext\b/g,"").trim();
+    if(i<idx) el.classList.add("prev");
+    else if(i>idx) el.classList.add("next");
+    else el.classList.add("active");
+  });
+  document.getElementById("prog").style.width=PROG_VALS[idx]+"%";
+  cur=idx;
+}
+
+// drag / swipe
+let mx=null,my=null;
+const scr=document.getElementById("screen");
+scr.addEventListener("mousedown",e=>{mx=e.clientX;my=e.clientY},{passive:true});
+scr.addEventListener("mouseup",e=>{
+  if(mx===null)return;
+  const dx=e.clientX-mx,dy=e.clientY-my;
+  mx=null;
+  if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>40){dx<0?onSwipeL():onSwipeR();}
+});
+scr.addEventListener("touchstart",e=>{mx=e.touches[0].clientX},{passive:true});
+scr.addEventListener("touchend",e=>{
+  if(mx===null)return;
+  const dx=e.changedTouches[0].clientX-mx;mx=null;
+  if(Math.abs(dx)>50){dx<0?onSwipeL():onSwipeR();}
+});
+
+function flash(dir){
+  const ov=document.getElementById("sw-ov"),b=document.getElementById("sw-badge");
+  ov.style.justifyContent=dir==="r"?"flex-end":"flex-start";
+  b.textContent=dir==="r"?"继续 →":"← 返回";
+  b.className="sw-badge "+(dir==="r"?"sw-r":"sw-l");
+  ov.classList.add("show");
+  setTimeout(()=>ov.classList.remove("show"),400);
+}
+function onSwipeL(){if(cur===0||cur>=5)return;flash("l");go(cur-1);}
+function onSwipeR(){
+  if(cur>=5)return;flash("r");
+  if(cur===4)startRec();else go(cur+1);
+}
+
+// inputs
+function setBudget(v){
+  document.getElementById("inp-budget").value=v;
+  document.querySelectorAll(".qchip").forEach(c=>{c.classList.toggle("on",parseInt(c.textContent.replace(/[¥+]/g,""))===v);});
+}
+function togTaste(el){el.classList.toggle("on");const v=el.dataset.v;tastes=tastes.includes(v)?tastes.filter(t=>t!==v):[...tastes,v];}
+function selGoal(el){document.querySelectorAll(".gcrd").forEach(c=>c.classList.remove("on"));el.classList.add("on");goal=el.dataset.g;}
+function togAv(el){el.classList.toggle("on");const v=el.dataset.v;avoids=avoids.includes(v)?avoids.filter(a=>a!==v):[...avoids,v];}
+function addAv(){
+  const inp=document.getElementById("inp-av"),val=inp.value.trim();if(!val)return;
+  if(!avoids.includes(val)){
+    avoids.push(val);
+    const el=document.createElement("div");el.className="ap on";el.dataset.v=val;
+    el.onclick=function(){togAv(this)};el.textContent=val;
+    document.getElementById("av-pills").appendChild(el);
+  }
+  inp.value="";
+}
+
+// scoring
+function score(m,budget,tArr,goalKey,avList){
+  if(m.price>budget)return -1;
+  const avL=avList.map(a=>a.toLowerCase());
+  const txt=(m.meal+m.tags.join("")).toLowerCase();
+  for(const a of avL){if(a&&txt.includes(a))return -1;}
+  let s=30-((budget-m.price)/budget)*10;
+  const gt=GMAP[goalKey]||[];
+  for(const t of gt){if(m.tags.includes(t))s+=25;}
+  for(const tv of tArr){
+    if(m.tags.some(t=>t.toLowerCase().includes(tv.toLowerCase())))s+=15;
+    if(m.meal.toLowerCase().includes(tv.toLowerCase()))s+=8;
+  }
+  return s;
+}
+function explain(m,budget,goalKey,tArr){
+  const parts=[];
+  if(m.price<=budget)parts.push("价格 ¥"+m.price+" 在预算内");
+  const gt=GMAP[goalKey]||[];
+  if(m.tags.some(t=>gt.includes(t)))parts.push("符合"+goalKey+"目标");
+  if(tArr.length&&m.tags.some(t=>tArr.includes(t)))parts.push("满足口味偏好");
+  parts.push("热量 "+m.calories+"kcal，蛋白质 "+m.protein+"g");
+  return parts.join("，")+"。";
+}
+
+let loadTmr=null;
+function startRec(){
+  const budget=parseFloat(document.getElementById("inp-budget").value)||30;
+  go(5);let mi=0;
+  const lt=document.getElementById("load-txt");lt.textContent=LOAD_MSGS[0];
+  loadTmr=setInterval(()=>{mi=(mi+1)%LOAD_MSGS.length;lt.textContent=LOAD_MSGS[mi];},700);
+  setTimeout(()=>{
+    clearInterval(loadTmr);
+    const scored=MEALS.map(m=>({...m,sc:score(m,budget,tastes,goal,avoids)})).filter(m=>m.sc>=0).sort((a,b)=>b.sc-a.sc).slice(0,3);
+    renderRes(scored,budget);
+    saveHist(scored,budget);
+    go(6);
+  },2200);
+}
+
+function renderRes(meals,budget){
+  const list=document.getElementById("res-list");
+  list.innerHTML=meals.map((m,i)=>{
+    const key=m.restaurant+"|"+m.meal;
+    const isFav=favs.some(f=>f.key===key);
+    return`<div class="rcrd">
+      <div class="rc-top">
+        <div><div class="rc-rest">${m.restaurant}</div><div class="rc-name">${MEDALS[i]} ${m.meal}</div></div>
+        <div class="fav-c ${isFav?"on":""}" onclick="togFav(this,'${key}','${m.restaurant}','${m.meal}',${m.price},${m.calories},${m.protein})">${isFav?"❤️":"🤍"}</div>
+      </div>
+      <div class="rtags">
+        <span class="rt rt1">¥${m.price}</span>
+        <span class="rt rt2">🔥 ${m.calories}kcal</span>
+        <span class="rt rt3">💪 ${m.protein}g</span>
+        ${m.tags.slice(0,2).map(t=>`<span class="rt rt4">#${t}</span>`).join("")}
+      </div>
+      <div class="ai-box"><div class="ai-lbl">🤖 AI 推荐理由</div><div class="ai-txt">${explain(m,budget,goal,tastes)}</div></div>
+    </div>`;
+  }).join("")||`<div class="empty-state"><div class="ei">😢</div><p>预算内没有合适套餐，<br>试试提高预算或调整条件</p></div>`;
+}
+
+function togFav(el,key,rest,meal,price,cal,prot){
+  const idx=favs.findIndex(f=>f.key===key);
+  if(idx>=0){favs.splice(idx,1);el.classList.remove("on");el.textContent="🤍";}
+  else{favs.unshift({key,restaurant:rest,meal,price,calories:cal,protein:prot,savedAt:new Date().toISOString()});el.classList.add("on");el.textContent="❤️";}
+  localStorage.setItem("demo_favs",JSON.stringify(favs));
+}
+
+function saveHist(meals,budget){
+  const entry={id:Date.now(),budget,goal,tastes:[...tastes],avoids:[...avoids],meals:meals.map(m=>m.meal),date:new Date().toISOString()};
+  hist.unshift(entry);if(hist.length>8)hist=hist.slice(0,8);
+  localStorage.setItem("demo_hist",JSON.stringify(hist));
+}
+
+function gotoHist(){
+  const list=document.getElementById("hist-list");
+  if(!hist.length){
+    list.innerHTML=`<div class="empty-state"><div class="ei">📋</div><p>还没有历史记录<br>完成一次推荐后自动保存</p></div>`;
+  } else {
+    list.innerHTML=hist.map((h,i)=>{
+      const d=new Date(h.date);
+      const ds=(d.getMonth()+1)+"月"+d.getDate()+"日";
+      return`<div class="hcard" onclick="replayHist(${i})">
+        <div class="hc-top"><span class="hc-tag">¥${h.budget} · ${h.goal}</span><span class="hc-date">${ds}</span></div>
+        <div class="hc-meals">${h.meals.map(m=>`<span class="hc-chip">${m}</span>`).join("")}</div>
+        <div class="hc-arrow">点击查看推荐 →</div>
+      </div>`;
+    }).join("");
+  }
+  go(7);
+}
+
+function replayHist(idx){
+  const h=hist[idx];
+  const budget=h.budget;goal=h.goal;tastes=h.tastes||[];avoids=h.avoids||[];
+  const scored=MEALS.map(m=>({...m,sc:score(m,budget,tastes,goal,avoids)})).filter(m=>m.sc>=0).sort((a,b)=>b.sc-a.sc).slice(0,3);
+  renderRes(scored,budget);go(6);
+}
+</script>
+</body>
+</html>
